@@ -2,128 +2,130 @@
 
 [![CI](https://github.com/vitorazevedop7/ata/actions/workflows/ci.yml/badge.svg)](https://github.com/vitorazevedop7/ata/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/vitorazevedop7/ata?label=download)](https://github.com/vitorazevedop7/ata/releases/latest)
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Electron](https://img.shields.io/badge/Electron-45-47848f?logo=electron&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 
-**Português** · [English](README.en.md)
+English · [Português](README.pt-BR.md)
 
-App desktop que grava reuniões e ligações no computador, transcreve e gera uma ata com
-resumo, decisões e tarefas. **Tudo roda na sua máquina:** o áudio, a transcrição e o resumo
-nunca saem do computador, e não há API paga nem conta para criar.
+A desktop app that records meetings and calls on your computer, transcribes them, and writes
+meeting minutes with a summary, decisions, and action items. **Everything runs on your
+machine:** the audio, the transcript, and the summary never leave the computer, and there is
+no paid API and no account to create. The app's interface is in Brazilian Portuguese.
 
-![Demonstração do Ata: gravação, transcrição, resumo e perguntas](docs/media/ata-demo.gif)
+![Ata demo: recording, transcript, summary, and questions](docs/media/ata-demo.gif)
 
-[Vídeo completo (MP4)](docs/media/ata-demo.mp4) ·
-[Baixar para Windows](https://github.com/vitorazevedop7/ata/releases/latest) ·
-[Decisões de projeto](docs/mvp.md) · [Benchmark](docs/benchmark.md)
+[Full video (MP4)](docs/media/ata-demo.mp4) ·
+[Download for Windows](https://github.com/vitorazevedop7/ata/releases/latest) ·
+[Design decisions](docs/mvp.md) (in Portuguese) · [Benchmark](docs/benchmark.md)
 
-## Por que este projeto
+## Why this project
 
-Ferramentas que anotam reuniões sozinhas são úteis, mas mandam o áudio de conversas de
-trabalho para servidores de terceiros e cobram assinatura. Eu queria o mesmo resultado com
-três restrições:
+Tools that take meeting notes for you are useful, but they send the audio of work
+conversations to third-party servers and charge a subscription. I wanted the same result
+under three constraints:
 
-- **Privacidade:** nada sai do computador. Nenhuma chamada de rede além de `127.0.0.1`.
-- **Custo zero:** nenhuma API paga, servidor ou conta.
-- **Hardware comum:** rodar num notebook de 16 GB de RAM com uma GPU de entrada (MX450, 2 GB).
+- **Privacy:** nothing leaves the computer. No network calls other than to `127.0.0.1`.
+- **Zero cost:** no paid API, server, or account.
+- **Ordinary hardware:** run on a 16 GB laptop with an entry-level GPU (MX450, 2 GB).
 
-O Ata é o resultado: um produto completo, do primeiro benchmark ao instalador, construído
-como portfólio para mostrar como eu trabalho de ponta a ponta: medir antes de decidir,
-documentar as escolhas, testar a lógica e cuidar da experiência de quem usa.
+Ata is the result: a complete product, from the first benchmark to the installer, built as a
+portfolio piece to show how I work end to end: measure before deciding, document the choices,
+test the logic, and care about the experience of the people using it.
 
-## O que ele faz
+## What it does
 
-- **Grava o microfone e o áudio do sistema em canais separados.** O que sai das caixas de
-  som é "Outros", o que entra no microfone é "Eu". Assim a transcrição sabe quem falou sem
-  precisar de diarização.
-- **Importa arquivos** de áudio ou vídeo (mp3, m4a, wav, mp4, áudio do WhatsApp), pelo botão
-  ou arrastando para a janela.
-- **Transcreve localmente** com [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
-  (modelo `large-v3-turbo`), na GPU NVIDIA quando houver e na CPU quando não.
-- **Resume com um modelo local** no [Ollama](https://ollama.com) (`qwen3.5:4b`): visão geral,
-  decisões, tarefas com responsável, pontos principais e pendências.
-- **Responde perguntas sobre uma reunião** ("o que ficou combinado sobre o prazo?"), citando
-  os horários da transcrição; clicar no horário leva à fala.
-- **Dá um título a cada reunião**, sugerido junto com o resumo e editável com um clique.
-- **Busca em todas as reuniões**, pelos títulos, resumos e transcrições, sem diferenciar
-  acentos nem maiúsculas.
-- **Apaga o áudio sozinho depois de 7 dias.** A transcrição e o resumo ficam; o áudio, que é o
-  dado mais sensível e mais pesado, não. Áudio que ainda não foi transcrito nunca é apagado.
-- Tudo entra numa **fila em segundo plano**, com o progresso visível na lista.
+- **Records the microphone and the system audio on separate channels.** What comes out of the
+  speakers is "Outros" (others), what goes into the microphone is "Eu" (me). That way the
+  transcript knows who spoke without needing diarization.
+- **Imports audio or video files** (mp3, m4a, wav, mp4, WhatsApp audio), with the button or by
+  dragging them into the window.
+- **Transcribes locally** with [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+  (`large-v3-turbo` model), on an NVIDIA GPU when there is one and on the CPU when there isn't.
+- **Summarizes with a local model** on [Ollama](https://ollama.com) (`qwen3.5:4b`): overview,
+  decisions, action items with owners, key points, and open items.
+- **Answers questions about a meeting** ("what was agreed about the deadline?"), citing the
+  transcript timestamps; clicking a timestamp jumps to that part of the conversation.
+- **Gives each meeting a title**, suggested along with the summary and editable with one click.
+- **Searches across all meetings** by title, summary, and transcript, ignoring accents and
+  letter case.
+- **Deletes the audio on its own after 7 days.** The transcript and the summary stay; the
+  audio, which is the most sensitive and the heaviest data, does not. Audio that hasn't been
+  transcribed yet is never deleted.
+- Everything goes into a **background queue**, with progress visible in the list.
 
-| Transcrição                                                                          | Tema escuro                                             |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| ![Transcrição com "Outros" à esquerda e "Eu" à direita](docs/images/transcricao.png) | ![Resumo no tema escuro](docs/images/resumo-escuro.png) |
+| Transcript                                                                                 | Dark theme                                                  |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| ![Transcript with "Outros" on the left and "Eu" on the right](docs/images/transcricao.png) | ![Summary in the dark theme](docs/images/resumo-escuro.png) |
 
-## Como funciona
+## How it works
 
 ```mermaid
 flowchart LR
-  A["Microfone<br/>(Eu)"] --> C["ffmpeg<br/>16 kHz mono"]
-  B["Áudio do sistema<br/>(Outros)"] --> C
+  A["Microphone<br/>(Eu)"] --> C["ffmpeg<br/>16 kHz mono"]
+  B["System audio<br/>(Outros)"] --> C
   C --> D["whisper.cpp<br/>+ Silero VAD"]
-  D --> E["transcript.json<br/>falas com horário"]
+  D --> E["transcript.json<br/>timestamped utterances"]
   E --> F["Ollama<br/>qwen3.5:4b"]
-  F --> G["summary.json<br/>resumo, decisões, tarefas"]
-  E --> H["Perguntas<br/>trechos relevantes + Ollama"]
+  F --> G["summary.json<br/>summary, decisions, tasks"]
+  E --> H["Questions<br/>relevant excerpts + Ollama"]
 ```
 
-- **Electron + React + TypeScript.** O loopback do Windows vem do próprio Chromium
-  (`getDisplayMedia` com `audio: 'loopback'`), sem código nativo.
-- **Uma fila única de tarefas** no processo principal ([`jobs.ts`](src/main/jobs.ts)): Whisper e
-  Ollama rodam um depois do outro para caber em 16 GB de RAM. A fila retoma sozinha o que
-  ficou pendente se o app fechar no meio.
-- **Armazenamento em arquivos JSON**, uma pasta por gravação, com escrita atômica para não
-  corromper nada numa queda de energia.
-- **Saída estruturada validada:** o modelo responde em JSON com esquema; conversas longas são
-  resumidas em partes de até ~24 mil caracteres e depois juntadas.
+- **Electron + React + TypeScript.** Windows loopback capture comes from Chromium itself
+  (`getDisplayMedia` with `audio: 'loopback'`), with no native code.
+- **A single job queue** in the main process ([`jobs.ts`](src/main/jobs.ts)): Whisper and
+  Ollama run one after the other to fit in 16 GB of RAM. The queue resumes whatever was
+  pending on its own if the app closes midway.
+- **Storage in JSON files**, one folder per recording, with atomic writes so nothing gets
+  corrupted in a power failure.
+- **Validated structured output:** the model answers in schema-constrained JSON; long
+  conversations are summarized in chunks of up to ~24,000 characters and then merged.
 
-## Destaques técnicos
+## Technical highlights
 
-Os problemas mais interessantes que apareceram no caminho, e como foram resolvidos:
+The most interesting problems that came up along the way, and how they were solved:
 
-| Problema                                                                             | Solução                                                                                                                                                        |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Saber quem falou sem diarização (lenta e imprecisa em modelos locais)                | Gravar microfone e sistema em canais separados, transcrever cada um e intercalar as falas pelo horário                                                         |
-| Beam search do Whisper levava ~2h40 para 1 h de reunião                              | Decodificação gulosa (`-bs 1 -bo 1`): **15× mais rápida**, sem perda visível de qualidade ([benchmark](docs/benchmark.md))                                     |
-| Whisper inventava frases repetidas nos silêncios ("E aí" 81 vezes)                   | Detector de voz Silero (`--vad`): transcreve só trechos com fala                                                                                               |
-| Áudio em inglês virava texto sem sentido com o idioma fixo em português              | Detecção automática de idioma (`-l auto`)                                                                                                                      |
-| A transcrição de 1 h não cabe no contexto do modelo pequeno para responder perguntas | Recuperação de trechos por relevância (pontuação estilo TF-IDF com radical simples) mais trechos espalhados para perguntas vagas ([`ask.ts`](src/main/ask.ts)) |
-| Logo depois do Whisper liberar a GPU, o Ollama às vezes falhava ao iniciar o CUDA    | Detectar o erro antes do primeiro token, reiniciar o servidor do Ollama e tentar de novo uma vez                                                               |
-| App fechado no meio de uma gravação ou transcrição                                   | Áudio gravado em pedaços direto no disco, gravação interrompida fechada na abertura e fila retomada sozinha                                                    |
+| Problem                                                                          | Solution                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Knowing who spoke without diarization (slow and imprecise with local models)     | Record microphone and system audio on separate channels, transcribe each one, and interleave the utterances by timestamp                                 |
+| Whisper's beam search took ~2h40 for a 1-hour meeting                            | Greedy decoding (`-bs 1 -bo 1`): **15× faster** than beam search on the same GPU (2,023 s → 135 s for a 12.8-min recording, single run). Quality was checked by eye, not measured with WER ([benchmark](docs/benchmark.md)) |
+| Whisper invented repeated phrases in silences ("E aí" 81 times)                  | Silero voice activity detector (`--vad`): transcribes only the parts with speech                                                                         |
+| English audio turned into nonsense with the language fixed to Portuguese         | Automatic language detection (`-l auto`)                                                                                                                 |
+| A 1-hour transcript doesn't fit in the small model's context to answer questions | Relevance-based excerpt retrieval (TF-IDF-style scoring with simple stemming) plus spread-out excerpts for vague questions ([`ask.ts`](src/main/ask.ts)) |
+| Right after Whisper released the GPU, Ollama sometimes failed to start CUDA      | Detect the error before the first token, restart the Ollama server, and retry once                                                                       |
+| App closed in the middle of a recording or transcription                         | Audio recorded in chunks straight to disk, interrupted recording closed on startup, and queue resumed on its own                                         |
 
-## Desempenho
+## Performance
 
-Medido num notebook com i7-11390H, 16 GB de RAM e GPU NVIDIA MX450 de 2 GB
-(detalhes em [docs/benchmark.md](docs/benchmark.md)):
+Measured on a laptop with an i7-11390H, 16 GB of RAM, and a 2 GB NVIDIA MX450 GPU
+(details in [docs/benchmark.md](docs/benchmark.md)):
 
-| Etapa                            | 1 h de reunião |
-| -------------------------------- | -------------- |
-| Transcrição na GPU (modo guloso) | ~10 min        |
-| Transcrição só na CPU            | ~1 h 40        |
-| Resumo com `qwen3.5:4b`          | ~9 min         |
+| Step                          | 1-hour meeting |
+| ----------------------------- | -------------- |
+| Transcription on GPU (greedy) | ~10 min        |
+| Transcription on CPU only     | ~1 h 40        |
+| Summary with `qwen3.5:4b`     | ~9 min         |
 
-## Instalação
+## Installation
 
-| Sistema          | Gravar reuniões | Importar, transcrever, resumir e perguntar |
-| ---------------- | --------------- | ------------------------------------------ |
-| Windows 10 ou 11 | Sim             | Sim (GPU NVIDIA opcional)                  |
-| macOS            | Ainda não       | Sim (GPU do Apple Silicon via Metal)       |
+| System           | Record meetings | Import, transcribe, summarize, and ask |
+| ---------------- | --------------- | -------------------------------------- |
+| Windows 10 or 11 | Yes             | Yes (NVIDIA GPU optional)              |
+| macOS            | Not yet         | Yes (Apple Silicon GPU via Metal)      |
 
-### Windows: instalador
+### Windows: installer
 
-1. Baixe o `ata-<versão>-setup.exe` na [página de releases](https://github.com/vitorazevedop7/ata/releases/latest).
-   Ele instala só para o seu usuário, sem pedir administrador. Como o instalador não é
-   assinado, o Windows pode mostrar um aviso: clique em "Mais informações" e "Executar assim mesmo".
-2. Instale as ferramentas e os modelos (cerca de 8 GB) com o script abaixo, que precisa do
-   [Node.js](https://nodejs.org) 22 ou mais novo.
+1. Download `ata-<version>-setup.exe` from the [releases page](https://github.com/vitorazevedop7/ata/releases/latest).
+   It installs for your user only, without asking for administrator rights. Because the
+   installer is not signed, Windows may show a warning: click "More info" and "Run anyway".
+2. Install the tools and models (about 8 GB) with the script below, which requires
+   [Node.js](https://nodejs.org) 22 or newer.
 
-### A partir do código (Windows e macOS)
+### From source (Windows and macOS)
 
-Requisitos: [Node.js](https://nodejs.org) 22 ou mais novo e cerca de 8 GB livres. No macOS,
-também o [Homebrew](https://brew.sh).
+Requirements: [Node.js](https://nodejs.org) 22 or newer and about 8 GB of free space. On
+macOS, also [Homebrew](https://brew.sh).
 
 ```bash
 git clone https://github.com/vitorazevedop7/ata.git
@@ -145,69 +147,73 @@ npm run setup:tools
 npm run dev
 ```
 
-O `setup:tools` instala ffmpeg, whisper.cpp e Ollama e baixa os modelos:
+`setup:tools` installs ffmpeg, whisper.cpp, and Ollama and downloads the models:
 
-- **Windows:** ferramentas em `%LOCALAPPDATA%\Programs` (whisper.cpp para CPU e, se houver
-  GPU NVIDIA, para CUDA) e modelos em `%LOCALAPPDATA%\ata\models`.
-- **macOS:** ffmpeg e whisper.cpp pelo Homebrew, a versão oficial do Ollama
-  (`ollama-binary`) e os modelos em `~/Library/Application Support/ata/models`.
+- **Windows:** tools in `%LOCALAPPDATA%\Programs` (whisper.cpp for CPU and, if there is an
+  NVIDIA GPU, for CUDA) and models in `%LOCALAPPDATA%\ata\models`.
+- **macOS:** ffmpeg and whisper.cpp through Homebrew, the official Ollama build
+  (`ollama-binary`), and the models in `~/Library/Application Support/ata/models`.
 
-Se você já tem alguma dessas ferramentas, aponte o app para ela com as variáveis
-`ATA_FFMPEG`, `ATA_WHISPER_CLI`, `ATA_MODELS_DIR`, `ATA_OLLAMA` e `ATA_OLLAMA_MODEL`.
+If you already have any of these tools, point the app at it with the variables
+`ATA_FFMPEG`, `ATA_WHISPER_CLI`, `ATA_MODELS_DIR`, `ATA_OLLAMA`, and `ATA_OLLAMA_MODEL`.
 
-## Desenvolvimento
+## Development
 
-| Comando                 | O que faz                                              |
-| ----------------------- | ------------------------------------------------------ |
-| `npm run dev`           | Abre o app com recarga automática                      |
-| `npm test`              | Testes unitários (Vitest)                              |
-| `npm run test:coverage` | Testes com relatório de cobertura                      |
-| `npm run typecheck`     | Checagem de tipos do processo principal e da interface |
-| `npm run lint`          | ESLint + Prettier                                      |
-| `npm run build:win`     | Instalador para Windows                                |
+| Command                 | What it does                                         |
+| ----------------------- | ---------------------------------------------------- |
+| `npm run dev`           | Opens the app with hot reload                        |
+| `npm test`              | Unit tests (Vitest)                                  |
+| `npm run test:coverage` | Tests with a coverage report                         |
+| `npm run typecheck`     | Type checking for the main process and the interface |
+| `npm run lint`          | ESLint + Prettier                                    |
+| `npm run build:win`     | Windows installer                                    |
 
 ```
-src/main       processo principal: captura, fila, transcrição, resumo, perguntas, busca, retenção
-src/preload    ponte window.api entre a interface e o processo principal
-src/renderer   interface em React
-src/shared     tipos usados pelos três
-bench          scripts usados para medir Whisper e Ollama
+src/main       main process: capture, queue, transcription, summary, questions, search, retention
+src/preload    window.api bridge between the interface and the main process
+src/renderer   React interface
+src/shared     types used by all three
+bench          scripts used to measure Whisper and Ollama
 ```
 
-**Qualidade:** a CI roda lint, testes e build no Windows e no macOS a cada PR, e no macOS
-também instala as ferramentas de verdade, transcreve um áudio de exemplo com as mesmas opções
-do app e confere que o modelo de resumo responde em JSON. Uma tag `v*` gera o instalador e
-publica a release. Veja [CONTRIBUTING.md](CONTRIBUTING.md) para as convenções do projeto e
-[docs/design.md](docs/design.md) para a identidade visual.
+**Quality:** CI runs lint, tests, and build on Windows and macOS for every PR, and on macOS it
+also installs the real tools, transcribes a sample audio with the same options the app uses,
+and checks that the summary model answers in JSON. The 68 unit tests (Vitest, 12 files) cover
+the main-process logic: storage, job queue, transcription, summary chunking and parsing,
+question retrieval, search, and retention. There are no UI or end-to-end tests yet. A `v*` tag builds the installer and
+publishes the release. See [CONTRIBUTING.md](CONTRIBUTING.md) (in Portuguese) for the project
+conventions and [docs/design.md](docs/design.md) (in Portuguese) for the visual identity.
 
-## Privacidade e consentimento
+## Privacy and consent
 
-O Ata não envia nada para a internet: a transcrição e o resumo rodam em processos locais
-(whisper.cpp e Ollama em `127.0.0.1`). Mesmo assim, gravar uma conversa é com você:
-**avise os participantes antes de gravar**, como pede a LGPD.
+Ata sends nothing to the internet: transcription and summarization run in local processes
+(whisper.cpp and Ollama on `127.0.0.1`). Even so, recording a conversation is your
+responsibility: **tell the participants before you record**, as Brazil's data protection law
+(LGPD) requires.
 
-## Limitações conhecidas
+## Known limitations
 
-- Gravar só funciona no Windows. O áudio do sistema vem do loopback que o Electron oferece
-  apenas lá; no macOS, o caminho é um pequeno módulo nativo com Core Audio Taps (macOS 14.2
-  ou mais novo). No macOS, por enquanto, use Importar.
-- O suporte a macOS é verificado na CI (build, ferramentas e modelos), mas ainda não foi
-  usado num Mac de verdade.
-- Sem fone de ouvido, o microfone também capta a voz dos outros saindo pelas caixas de som,
-  e ela aparece nos dois canais.
-- Não separa mais de dois falantes: "Outros" é todo mundo do outro lado da chamada.
-- Não transcreve ao vivo; o processamento começa quando a gravação termina.
+- Recording only works on Windows. The system audio comes from the loopback that Electron
+  offers only there; on macOS, the path is a small native module using Core Audio Taps
+  (macOS 14.2 or newer). On macOS, for now, use Import.
+- macOS support is verified in CI (build, tools, and models), but it hasn't been used on a
+  real Mac yet.
+- Without headphones, the microphone also picks up the other people's voices coming out of the
+  speakers, and they show up on both channels.
+- It doesn't separate more than two speakers: "Outros" is everyone on the other side of the
+  call.
+- It doesn't transcribe live; processing starts when the recording ends.
 
-## Próximos passos
+## Next steps
 
-- Gravação no macOS com Core Audio Taps.
-- Perguntas sobre várias reuniões ao mesmo tempo.
-- Separar falantes dentro do canal "Outros".
+- Recording on macOS with Core Audio Taps.
+- Questions across several meetings at once.
+- Separating speakers within the "Outros" channel.
 
-## Autor
+## Author
 
-Feito por **Vitor Augusto Viana Azevedo** ([@vitorazevedop7](https://github.com/vitorazevedop7)).
+Made by **Vitor Augusto Viana Azevedo** ([@vitorazevedop7](https://github.com/vitorazevedop7)).
 
-## Licença
+## License
 
 [MIT](LICENSE)

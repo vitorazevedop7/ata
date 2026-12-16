@@ -1,60 +1,63 @@
-# Benchmark local: Whisper + Ollama
+# Local benchmark: Whisper + Ollama
 
-**Data:** 2026-11-12. **Máquina:** i7-11390H (4c/8t), 16 GB RAM, NVIDIA MX450 (2 GB, driver 610.60).
-**Áudio:** debate em português, 12min50s, vários falantes, um canal misturado (sem separação "Eu"/"Outros").
-**Scripts:** `bench/transcribe.mjs` e `bench/summarize.mjs`. As saídas brutas ficam em `bench/out/` (fora do git).
+English · [Português](benchmark.pt-BR.md)
 
-## Transcrição — whisper.cpp b5454, `large-v3-turbo` q5_0
+**Date:** 2026-11-12. **Machine:** i7-11390H (4c/8t), 16 GB RAM, NVIDIA MX450 (2 GB, driver 610.60).
+**Audio:** a debate in Portuguese, 12 min 50 s, several speakers, one mixed channel (no "Eu"/"Outros" split).
+**Scripts:** `bench/transcribe.mjs` and `bench/summarize.mjs`. Raw outputs go to `bench/out/` (not in git).
 
-| Execução | Tempo | Velocidade | 1h de reunião (estimado) |
+## Transcription: whisper.cpp b5454, `large-v3-turbo` q5_0
+
+| Run | Time | Speed | 1-hour meeting (estimated) |
 |---|---|---|---|
-| GPU (CUDA), beam search padrão (5) | 2023 s | 0,4× tempo real | ~2h40 |
-| **GPU (CUDA), guloso (`-bs 1 -bo 1`)** | **135 s** | **5,7× tempo real** | **~10 min** |
-| CPU, guloso (`-t 8 -bs 1 -bo 1`) | 1259 s | 0,6× tempo real | ~1h40 |
+| GPU (CUDA), default beam search (5) | 2023 s | 0.4× real time | ~2 h 40 |
+| **GPU (CUDA), greedy (`-bs 1 -bo 1`)** | **135 s** | **5.7× real time** | **~10 min** |
+| CPU, greedy (`-t 8 -bs 1 -bo 1`) | 1259 s | 0.6× real time | ~1 h 40 |
 
-- O beam search gasta 29 dos 34 min na decodificação. No modo guloso, a decodificação fica desprezível e o tempo é quase todo do encoder.
-- A MX450 não tem tensor cores (o whisper.cpp avisa); ainda assim a GPU é ~9× mais rápida que a CPU.
-- Qualidade: boa compreensão geral, erros pontuais de palavras ("inteiro da mãe" por "útero da mãe"). O modo guloso não gerou repetições alucinadas e capturou mais falas (3000 palavras contra 2799 no beam search).
+- Beam search spends 29 of its 34 minutes in decoding. With greedy decoding, decoding time becomes negligible and almost all the time goes to the encoder.
+- The MX450 has no tensor cores (whisper.cpp warns about it); even so, the GPU is ~9× faster than the CPU.
+- Quality: good overall understanding, with occasional word errors ("inteiro da mãe" instead of "útero da mãe"). Greedy mode produced no hallucinated repetitions and captured more speech (3000 words vs. 2799 with beam search). Quality was checked by reading the transcripts; it was not measured with WER.
+- Each configuration ran once, on this machine and this recording.
 
-**Decisão:** GPU + modo guloso por padrão; CPU guloso só como alternativa quando não houver GPU NVIDIA.
+**Decision:** GPU + greedy decoding by default; greedy on CPU only as a fallback when there is no NVIDIA GPU.
 
-## Resumo — Ollama 0.40.16, `qwen3.5:4b` (sem modo de raciocínio)
+## Summary: Ollama 0.40.16, `qwen3.5:4b` (thinking mode off)
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---|
-| Tokens de entrada (12,8 min de fala) | 4970 |
-| Leitura da entrada | 55,7 tokens/s |
-| Geração | 5,4 tokens/s (472 tokens) |
-| Tempo total | 216 s (3,6 min) |
-| Camadas na GPU | 0 de 33 (rodou todo na CPU; o modelo de 3,3 GB não cabe nos 1,5 GB livres) |
+| Input tokens (12.8 min of speech) | 4970 |
+| Prompt processing | 55.7 tokens/s |
+| Generation | 5.4 tokens/s (472 tokens) |
+| Total time | 216 s (3.6 min) |
+| Layers on GPU | 0 of 33 (ran entirely on CPU; the 3.3 GB model does not fit in the 1.5 GB of free VRAM) |
 
-- 1h de reunião deve dar ~23 mil tokens: ~7 min de leitura + ~1,5 min de geração, **~9 min**.
-- 23 mil tokens não cabem no contexto de 16 384 usado aqui. Para reuniões longas: aumentar `num_ctx` para 32 768 (mais RAM) ou resumir em partes e juntar.
-- Qualidade: o resumo pega bem os temas e as divergências, e o JSON veio válido. Mas **erra quem disse o quê** e inventou detalhes que não estavam no áudio. Parte disso é do teste: o áudio é um canal só, sem rótulo de falante. No app, os canais "Eu"/"Outros" ajudam, mas o prompt deve pedir para não atribuir falas sem certeza.
+- A 1-hour meeting should be ~23k tokens: ~7 min of prompt processing + ~1.5 min of generation, **~9 min**.
+- 23k tokens do not fit in the 16,384-token context used here. For long meetings: raise `num_ctx` to 32,768 (more RAM) or summarize in chunks and merge.
+- Quality: the summary captures the topics and disagreements well, and the JSON was valid. But it **gets wrong who said what** and invented details that were not in the audio. Part of this comes from the test setup: the audio is a single channel with no speaker labels. In the app, the "Eu"/"Outros" channels help, but the prompt should tell the model not to attribute statements when unsure.
 
-## Pipeline completo para 1h de reunião
+## Full pipeline for a 1-hour meeting
 
-~10 min de transcrição (GPU) + ~9 min de resumo ≈ **20 min**, melhor que a estimativa inicial de 30–60 min.
-Sem GPU NVIDIA: ~1h40 + ~9 min.
+~10 min of transcription (GPU) + ~9 min of summary ≈ **20 min**, better than the initial estimate of 30–60 min.
+Without an NVIDIA GPU: ~1 h 40 + ~9 min.
 
-## Teste real no app (2026-11-12)
+## Real test in the app (2026-11-12)
 
-Gravação de 20min38s feita pelo app: um vídeo do YouTube em inglês no canal do sistema e o microfone quase sempre em silêncio.
+A 20 min 38 s recording made by the app: an English-language YouTube video on the system channel and the microphone almost always silent.
 
-| Problema encontrado | Causa | Correção |
+| Problem found | Cause | Fix |
 |---|---|---|
-| Canal do sistema virou uma mistura sem sentido | Idioma fixo em `pt`; o vídeo era em inglês | `-l auto` (detectou `en` com p = 0,9999) |
-| Repetições em trechos longos | Contexto de texto entre janelas | `-mc 0` |
-| Microfone: 144 linhas, só 10 diferentes ("E aí" 81×) | Whisper inventa frases no silêncio | `--vad` com Silero v6.2.0 |
+| System channel came out as meaningless mixed text | Language fixed to `pt`; the video was in English | `-l auto` (detected `en` with p = 0.9999) |
+| Repetitions in long stretches | Text context carried between windows | `-mc 0` |
+| Microphone: 144 lines, only 10 distinct ("E aí" 81×) | Whisper invents phrases in silence | `--vad` with Silero v6.2.0 |
 
-Com `-l auto -mc 0 --vad`:
+With `-l auto -mc 0 --vad`:
 
-- **Microfone:** 14 s em vez de 276 s; 10 linhas reais, sem repetição.
-- **Sistema:** 214 s; 7062 palavras (6996 sem VAD), nenhuma fala perdida.
-- **Pipeline completo no app:** 238 s para os dois canais (≈ 5× tempo real), 498 trechos ordenados por tempo.
+- **Microphone:** 14 s instead of 276 s; 10 real lines, no repetition.
+- **System:** 214 s; 7062 words (6996 without VAD), no speech lost.
+- **Full pipeline in the app:** 238 s for both channels (≈ 5× real time), 498 segments sorted by time.
 
-## Próximos testes
+## Next tests
 
-- Um segundo modelo de resumo (ex.: `gemma4:e4b`) para comparar a qualidade em pt-BR.
-- Resumo em partes para reuniões acima de ~40 min.
-- Gravação real com os dois canais (microfone + sistema).
+- A second summary model (e.g. `gemma4:e4b`) to compare quality in Brazilian Portuguese.
+- Chunked summarization for meetings longer than ~40 min.
+- A real recording with both channels (microphone + system).
