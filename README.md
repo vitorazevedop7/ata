@@ -176,9 +176,9 @@ src/shared     types used by all three
 bench          scripts used to measure Whisper and Ollama
 ```
 
-**Quality:** CI runs lint, tests, and build on Windows and macOS for every PR, and on macOS it
-also installs the real tools, transcribes a sample audio with the same options the app uses,
-and checks that the summary model answers in JSON. The 68 unit tests (Vitest, 12 files) cover
+**Quality:** CI runs lint, tests, and build on Windows and macOS for every PR. A separate
+weekly workflow on macOS installs the real tools, transcribes a sample audio with the same
+options the app uses, and checks that the summary model answers in JSON. The 68 unit tests (Vitest, 12 files) cover
 the main-process logic: storage, job queue, transcription, summary chunking and parsing,
 question retrieval, search, and retention. There are no UI or end-to-end tests yet. A `v*` tag builds the installer and
 publishes the release. See [CONTRIBUTING.md](CONTRIBUTING.md) (in Portuguese) for the project

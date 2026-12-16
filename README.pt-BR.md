@@ -174,8 +174,8 @@ src/shared     tipos usados pelos três
 bench          scripts usados para medir Whisper e Ollama
 ```
 
-**Qualidade:** a CI roda lint, testes e build no Windows e no macOS a cada PR, e no macOS
-também instala as ferramentas de verdade, transcreve um áudio de exemplo com as mesmas opções
+**Qualidade:** a CI roda lint, testes e build no Windows e no macOS a cada PR. Um workflow
+semanal separado, no macOS, instala as ferramentas de verdade, transcreve um áudio de exemplo com as mesmas opções
 do app e confere que o modelo de resumo responde em JSON. Uma tag `v*` gera o instalador e
 publica a release. Veja [CONTRIBUTING.md](CONTRIBUTING.md) para as convenções do projeto e
 [docs/design.md](docs/design.md) para a identidade visual.
